@@ -1,0 +1,2990 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI 뉴스 분석 </title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <!-- ⭐⭐⭐ 이 줄을 추가하세요! (아이콘 라이브러리) ⭐⭐⭐ -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+    <style>
+
+        :root {
+            --bg-primary: #0f0f1e;
+            --bg-secondary: #1a1a2e;
+            --bg-card: #16213e;
+            --text-primary: #e4e4e7;
+            --text-secondary: #a1a1aa;
+            --accent-purple: #7c3aed;
+            --accent-blue: #3b82f6;
+            --border-color: #27272a;
+        }
+
+        body { 
+            background: var(--bg-primary);
+            color: var(--text-primary);
+            min-height: 100vh; 
+        }
+
+        .main-container { 
+            max-width: 1200px; 
+            margin: 0 auto; 
+            padding: 20px; 
+        }
+
+        .search-hero { 
+            background: var(--bg-card);
+            border-radius: 20px; 
+            padding: 40px; 
+            box-shadow: 0 10px 40px rgba(0,0,0,0.3);
+            margin-bottom: 30px;
+            border: 1px solid var(--border-color);
+        }
+
+        .natural-search-box { 
+            position: relative; 
+            margin-bottom: 20px;
+        }
+
+        .natural-search-input {
+            width: 100%;
+            padding: 20px 60px 20px 20px;
+            font-size: 18px;
+            border: 2px solid var(--accent-purple);
+            border-radius: 15px;
+            outline: none;
+            transition: all 0.3s;
+            background: var(--bg-secondary);
+            color: var(--text-primary);
+        }
+
+        .natural-search-input:focus {
+            border-color: var(--accent-blue);
+            box-shadow: 0 0 0 4px rgba(124, 58, 237, 0.2);
+        }
+
+        .search-btn {
+            position: absolute;
+            right: 10px;
+            top: 50%;
+            transform: translateY(-50%);
+            background: var(--accent-purple);
+            border: none;
+            padding: 12px 24px;
+            border-radius: 10px;
+            color: white;
+            font-weight: bold;
+            cursor: pointer;
+        }
+
+        .search-btn:hover { 
+            background: var(--accent-blue);
+        }
+
+        .analysis-result {
+            background: var(--bg-card);
+            border-radius: 20px;
+            padding: 30px;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.3);
+            margin-bottom: 20px;
+            border: 1px solid var(--border-color);
+        }
+
+        .section-title {
+            color: var(--accent-purple);
+            font-weight: bold;
+            margin-bottom: 15px;
+            padding-bottom: 10px;
+            border-bottom: 3px solid var(--border-color);
+            font-size: 22px !important;
+            padding: 15px 0;
+            margin-top: 30px;
+        }
+
+        .key-point-item {
+            background: var(--bg-secondary);
+            padding: 20px !important;
+            border-radius: 10px;
+            margin-bottom: 15px !important;
+            border-left: 4px solid var(--accent-purple);
+            font-size: 17px !important;
+            line-height: 1.8 !important;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.2);
+            transition: all 0.2s;
+            position: relative;
+            padding-left: 40px !important;
+        }
+
+        .key-point-item:hover {
+            transform: translateX(5px);
+            box-shadow: 0 4px 12px rgba(124, 58, 237, 0.3);
+        }
+
+        .key-point-item:before {
+            content: "✓";
+            position: absolute;
+            left: 15px;
+            top: 50%;
+            transform: translateY(-50%);
+            background: var(--accent-purple);
+            color: white;
+            width: 25px;
+            height: 25px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+        }
+
+        .controversy-card {
+            background: rgba(239, 68, 68, 0.1);
+            border: 1px solid rgba(239, 68, 68, 0.3);
+            border-radius: 10px;
+            padding: 25px !important;
+            margin-bottom: 20px !important;
+            border-left: 4px solid #ef4444;
+        }
+
+        .controversy-card h5 {
+            font-size: 19px !important;
+            margin-bottom: 12px !important;
+            color: #fca5a5;
+        }
+
+        .controversy-card p {
+            font-size: 16px !important;
+            line-height: 1.8 !important;
+            color: var(--text-primary);
+        }
+
+        .outlet-badge {
+            display: inline-block;
+            padding: 5px 15px;
+            border-radius: 20px;
+            font-weight: bold;
+            margin-right: 10px;
+            margin-bottom: 10px;
+        }
+
+        .badge-kbs { background: #1e40af; color: white; }
+        .badge-sbs { background: #059669; color: white; }
+        .badge-naver { background: #19ce60; color: white; }
+        .badge-yonhap { background: #0065ac; color: white; }
+        .badge-ytn { background: #dc2626; color: white; }
+
+        .follow-up-btn {
+            background: var(--bg-secondary);
+            color: var(--accent-purple);
+            border: 1px solid var(--border-color);
+            padding: 10px 20px;
+            border-radius: 12px;
+            font-size: 15px;
+            margin: 5px;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .follow-up-btn:hover {
+            background: var(--accent-purple);
+            color: white;
+            transform: translateY(-2px);
+            box-shadow: 0 4px 10px rgba(124, 58, 237, 0.3);
+        }
+
+        .follow-up-answer {
+            background: rgba(34, 197, 94, 0.1);
+            border: 1px solid rgba(34, 197, 94, 0.3);
+            border-radius: 10px;
+            padding: 20px;
+            margin-top: 15px;
+        }
+
+        .source-article {
+            padding: 10px;
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        .source-article:hover { 
+            background: var(--bg-secondary);
+        }
+
+        .loading-spinner { 
+            text-align: center; 
+            padding: 40px; 
+        }
+
+        .keyword-tag {
+            display: inline-block;
+            background: var(--bg-secondary);
+            color: var(--accent-purple);
+            padding: 8px 16px;
+            border-radius: 20px;
+            margin: 5px;
+            font-weight: 600;
+            border: 1px solid var(--border-color);
+        }
+
+        /* 사이드바 스타일 */
+        .trending-sidebar {
+            position: fixed;
+            top: 80px;
+            width: 280px;
+            max-height: calc(100vh - 100px);
+            overflow-y: auto;
+            background: var(--bg-card);
+            border-radius: 15px;
+            padding: 20px;
+            box-shadow: 0 5px 20px rgba(0,0,0,0.3);
+            border: 1px solid var(--border-color);
+        }
+
+        .trending-sidebar.left {
+            left: 20px;
+        }
+
+        .trending-sidebar.right {
+            right: 20px;
+        }
+
+        .trending-item {
+            padding: 12px;
+            margin-bottom: 10px;
+            border-radius: 8px;
+            border-left: 3px solid var(--accent-purple);
+            background: var(--bg-secondary);
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .trending-item:hover {
+            background: var(--accent-purple);
+            transform: translateX(3px);
+        }
+
+        .trending-item h6 {
+            font-size: 13px;
+            margin: 0;
+            font-weight: 600;
+            color: var(--text-primary);
+            line-height: 1.4;
+        }
+
+        .trending-item .badge {
+            font-size: 10px;
+            padding: 3px 8px;
+        }
+
+        @media (max-width: 1400px) {
+            .trending-sidebar {
+                display: none;
+            }
+        }
+
+        .wordcloud-container {
+            background: var(--bg-card);
+            border-radius: 15px;
+            padding: 30px;
+            margin-bottom: 20px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.3);
+            border: 1px solid var(--border-color);
+        }
+
+        .wordcloud-image {
+            width: 100%;
+            max-width: 800px;
+            height: auto;
+            border-radius: 10px;
+            box-shadow: 0 3px 10px rgba(0,0,0,0.3);
+            display: block;
+            margin: 20px auto;
+        }
+
+        /* 타임라인 스타일 */
+        .timeline-container {
+            position: relative;
+            padding: 20px 0;
+        }
+
+        .timeline-line {
+            position: absolute;
+            left: 30px;
+            top: 0;
+            bottom: 0;
+            width: 3px;
+            background: linear-gradient(180deg, var(--accent-purple) 0%, var(--accent-blue) 100%);
+        }
+
+        .timeline-item {
+            position: relative;
+            padding-left: 70px;
+            margin-bottom: 30px;
+            animation: fadeInUp 0.5s ease-out;
+        }
+
+        .timeline-dot {
+            position: absolute;
+            left: 20px;
+            top: 5px;
+            width: 20px;
+            height: 20px;
+            background: var(--bg-card);
+            border: 4px solid var(--accent-purple);
+            border-radius: 50%;
+            z-index: 1;
+        }
+
+        .timeline-card {
+            background: var(--bg-card);
+            border-radius: 15px;
+            padding: 20px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.3);
+            transition: all 0.3s;
+            border: 1px solid var(--border-color);
+        }
+
+        .timeline-card:hover {
+            transform: translateX(5px);
+            box-shadow: 0 8px 25px rgba(124, 58, 237, 0.3);
+        }
+
+        .timeline-date {
+            color: var(--accent-purple);
+            font-weight: bold;
+            font-size: 13px;
+            margin-bottom: 8px;
+        }
+
+        .timeline-card h6 {
+            font-size: 16px !important;
+            line-height: 1.6 !important;
+            color: var(--text-primary);
+        }
+
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        /* 날짜 필터 스타일 */
+        .date-filter-box {
+            background: var(--bg-secondary);
+            border: 2px solid var(--border-color);
+            border-radius: 15px;
+            padding: 20px;
+            margin-bottom: 20px;
+        }
+
+        .date-input {
+            border: 2px solid var(--accent-purple);
+            border-radius: 10px;
+            padding: 10px 15px;
+            font-size: 14px;
+            background: var(--bg-card);
+            color: var(--text-primary);
+        }
+
+        .quick-date-btn {
+            background: var(--bg-card);
+            border: 2px solid var(--border-color);
+            color: var(--accent-purple);
+            padding: 8px 16px;
+            border-radius: 10px;
+            margin: 5px;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .quick-date-btn:hover {
+            background: var(--accent-purple);
+            color: white;
+            border-color: var(--accent-purple);
+        }
+
+        .analysis-result p, .analysis-result li {
+            font-size: 16px !important;
+            line-height: 1.9 !important;
+            letter-spacing: 0.3px;
+            color: var(--text-primary);
+        }
+
+        /* 요약 박스 강조 */
+        .analysis-result > .mb-4:first-of-type p {
+            background: var(--bg-secondary);
+            padding: 25px;
+            border-radius: 15px;
+            border-left: 5px solid var(--accent-purple);
+            font-size: 17px !important;
+            box-shadow: 0 3px 10px rgba(0,0,0,0.3);
+        }
+
+        /* 스크롤바 스타일링 */
+        ::-webkit-scrollbar {
+            width: 10px;
+        }
+
+        ::-webkit-scrollbar-track {
+            background: var(--bg-secondary);
+        }
+
+        ::-webkit-scrollbar-thumb {
+            background: var(--accent-purple);
+            border-radius: 5px;
+        }
+
+        ::-webkit-scrollbar-thumb:hover {
+            background: var(--accent-blue);
+        }
+
+        /* 추천 키워드 버튼 스타일 */
+        .suggestion-keyword-btn {
+            transition: all 0.2s;
+            border: 2px solid var(--border-color) !important;
+            background: var(--bg-secondary);
+            color: var(--text-primary);
+        }
+
+        .suggestion-keyword-btn:hover {
+            background: linear-gradient(135deg, var(--accent-purple) 0%, var(--accent-blue) 100%) !important;
+            color: white !important;
+            border-color: transparent !important;
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(124, 58, 237, 0.3);
+        }
+
+        .exclude-keyword-check {
+            width: 1.2em;
+            height: 1.2em;
+            cursor: pointer;
+        }
+
+        .exclude-keyword-check:checked {
+            background-color: var(--accent-purple);
+            border-color: var(--accent-purple);
+        }
+
+        /* 꼬리 질문 답변 시각화 스타일 */
+        .follow-up-answer-enhanced {
+            background: linear-gradient(135deg, rgba(34, 197, 94, 0.1) 0%, rgba(16, 185, 129, 0.1) 100%);
+            border: 2px solid rgba(34, 197, 94, 0.3);
+            border-radius: 20px;
+            padding: 30px;
+            margin-top: 20px;
+            box-shadow: 0 5px 20px rgba(0,0,0,0.3);
+            animation: slideInUp 0.4s ease-out;
+        }
+
+        .question-header {
+            background: var(--bg-secondary);
+            padding: 20px;
+            border-radius: 15px;
+            border-left: 6px solid var(--accent-purple);
+            margin-bottom: 25px;
+            box-shadow: 0 3px 10px rgba(0,0,0,0.3);
+        }
+
+        .answer-body {
+            background: var(--bg-card);
+            padding: 25px;
+            border-radius: 15px;
+            line-height: 1.9;
+            font-size: 16px;
+        }
+
+        .answer-section-title {
+            color: var(--text-primary);
+            font-weight: 700;
+            font-size: 18px;
+            padding: 12px 15px;
+            background: var(--bg-secondary);
+            border-radius: 10px;
+            border-left: 4px solid var(--accent-purple);
+            margin-top: 25px !important;
+            margin-bottom: 15px !important;
+        }
+
+        .answer-bullet {
+            padding: 10px 15px;
+            margin: 8px 0;
+            background: var(--bg-secondary);
+            border-radius: 8px;
+            border-left: 3px solid #22c55e;
+            font-size: 15px;
+        }
+
+        .stat-highlight {
+            background: linear-gradient(135deg, #fbbf24 0%, #f59e0b 100%);
+            color: #000;
+            padding: 3px 8px;
+            border-radius: 6px;
+            font-weight: 700;
+            font-size: 17px;
+            box-shadow: 0 2px 5px rgba(251, 191, 36, 0.3);
+        }
+
+        .date-badge {
+            display: inline-block;
+            background: var(--accent-purple);
+            color: white;
+            padding: 4px 12px;
+            border-radius: 15px;
+            font-weight: 600;
+            font-size: 14px;
+            margin: 0 3px;
+        }
+
+        .answer-actions {
+            text-align: right;
+            padding-top: 20px;
+            border-top: 2px dashed var(--border-color);
+        }
+
+        @keyframes slideInUp {
+            from {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .answer-bullet:hover {
+            background: var(--accent-purple);
+            transform: translateX(5px);
+            transition: all 0.2s;
+        }
+
+        /* 그룹 카드 스타일 */
+        .topic-group-card {
+            background: var(--bg-card);
+            border: 2px solid var(--border-color);
+            border-radius: 15px;
+            overflow: hidden;
+            transition: all 0.3s;
+            box-shadow: 0 3px 10px rgba(0,0,0,0.3);
+        }
+
+        .topic-group-card:hover {
+            border-color: var(--accent-purple);
+            box-shadow: 0 8px 25px rgba(124, 58, 237, 0.3);
+            transform: translateY(-3px);
+        }
+
+        .topic-header {
+            padding: 20px;
+            cursor: pointer;
+            background: var(--bg-secondary);
+        }
+
+        .topic-summary {
+            font-size: 13px;
+            color: var(--text-secondary);
+            margin-top: 10px;
+            padding: 10px;
+            background: var(--bg-card);
+            border-radius: 8px;
+            border-left: 3px solid var(--accent-purple);
+        }
+
+        .article-preview-list {
+            background: var(--bg-secondary);
+            border-top: 2px solid var(--border-color);
+            max-height: 400px;
+            overflow-y: auto;
+        }
+
+        .preview-header {
+            padding: 12px 20px;
+            background: var(--accent-purple);
+            color: white;
+            font-size: 14px;
+        }
+
+        .preview-item {
+            display: flex;
+            padding: 12px 20px;
+            border-bottom: 1px solid var(--border-color);
+            transition: background 0.2s;
+        }
+
+        .preview-item:hover {
+            background: var(--bg-card);
+        }
+
+        .preview-number {
+            display: inline-block;
+            width: 30px;
+            height: 30px;
+            background: var(--accent-purple);
+            color: white;
+            border-radius: 50%;
+            text-align: center;
+            line-height: 30px;
+            font-weight: bold;
+            font-size: 12px;
+            flex-shrink: 0;
+            margin-right: 12px;
+        }
+
+        .preview-content {
+            flex: 1;
+        }
+
+        .preview-title {
+            font-size: 14px;
+            color: var(--text-primary);
+            line-height: 1.5;
+            margin-bottom: 4px;
+        }
+
+        @keyframes slideDown {
+            from {
+                opacity: 0;
+                max-height: 0;
+            }
+            to {
+                opacity: 1;
+                max-height: 400px;
+            }
+        }
+
+        /* 정보 블록 스타일 */
+        .info-block {
+            background-color: var(--bg-secondary);
+            border: 1px solid var(--border-color);
+            border-radius: 15px;
+            padding: 25px;
+            margin-bottom: 30px;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.3);
+        }
+
+        /* 핵심 요약 리스트 아이템 */
+        .summary-list-item {
+            background-color: var(--bg-card);
+            border: 1px solid var(--border-color) !important;
+            border-left: 5px solid var(--accent-purple) !important;
+            padding: 20px !important;
+            margin-bottom: 10px;
+            border-radius: 10px;
+            transition: all 0.2s ease-in-out;
+        }
+
+        .summary-list-item:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 8px 15px rgba(124, 58, 237, 0.2);
+        }
+
+        .summary-list-item.active {
+            background: linear-gradient(135deg, var(--accent-purple) 0%, var(--accent-blue) 100%);
+            color: white;
+            border-color: var(--accent-purple);
+        }
+
+        .summary-list-item.active p {
+            color: white !important;
+        }
+
+        /* 텍스트 하이라이팅 스타일 */
+        .summary-enhanced-box {
+            background: var(--bg-secondary);
+            padding: 35px;
+            border-radius: 20px;
+            border-left: 6px solid var(--accent-purple);
+            box-shadow: 0 5px 20px rgba(0,0,0,0.3);
+        }
+
+        .summary-sentence {
+            font-size: 18px;
+            line-height: 2.0;
+            color: var(--text-primary);
+            margin-bottom: 15px;
+            font-weight: 500;
+        }
+
+        .highlight-yellow {
+            background: linear-gradient(135deg, #fbbf24 0%, #f59e0b 100%);
+            padding: 3px 8px;
+            border-radius: 5px;
+            font-weight: 700;
+            color: #000;
+            box-shadow: 0 2px 5px rgba(251, 191, 36, 0.3);
+        }
+
+        .highlight-number {
+            background: linear-gradient(135deg, #22c55e 0%, #10b981 100%);
+            color: white;
+            padding: 2px 8px;
+            border-radius: 5px;
+            font-weight: 700;
+            font-size: 19px;
+            box-shadow: 0 2px 5px rgba(34, 197, 94, 0.3);
+        }
+
+        .highlight-date {
+            display: inline-block;
+            background: var(--accent-purple);
+            color: white;
+            padding: 4px 12px;
+            border-radius: 15px;
+            font-weight: 600;
+            font-size: 15px;
+            margin: 0 3px;
+        }
+
+        /* 대시보드 카드 */
+        .dashboard-card {
+            background: var(--bg-card);
+            border-radius: 15px;
+            padding: 20px;
+            height: 280px;
+            overflow-y: auto;
+            box-shadow: 0 3px 10px rgba(0,0,0,0.3);
+            border: 2px solid var(--border-color);
+            transition: all 0.3s;
+        }
+
+        .dashboard-card:hover {
+            border-color: var(--accent-purple);
+            box-shadow: 0 5px 20px rgba(124, 58, 237, 0.3);
+        }
+
+        .dashboard-title {
+            font-weight: bold;
+            color: var(--accent-purple);
+            margin-bottom: 15px;
+            font-size: 14px;
+        }
+
+        .trending-keyword-item {
+            display: flex;
+            align-items: center;
+            padding: 10px;
+            border-bottom: 1px solid var(--border-color);
+            cursor: pointer;
+            transition: background 0.2s;
+        }
+
+        .trending-keyword-item:hover {
+            background: var(--bg-secondary);
+        }
+
+        .trending-keyword-item .rank {
+            display: inline-block;
+            width: 25px;
+            height: 25px;
+            background: var(--accent-purple);
+            color: white;
+            border-radius: 50%;
+            text-align: center;
+            line-height: 25px;
+            font-weight: bold;
+            font-size: 12px;
+            margin-right: 10px;
+        }
+
+        .trending-keyword-item .keyword {
+            flex: 1;
+            font-weight: 500;
+            color: var(--text-primary);
+        }
+
+        .headline-item {
+            padding: 8px;
+            border-bottom: 1px solid var(--border-color);
+            font-size: 13px;
+        }
+
+        .outlet-mini-badge {
+            display: inline-block;
+            padding: 2px 6px;
+            border-radius: 4px;
+            font-size: 10px;
+            margin-right: 5px;
+        }
+
+        .headline-text {
+            color: var(--text-secondary);
+        }
+
+        /* 상단 통계 고정 */
+        .sticky-summary {
+            position: sticky;
+            top: 0;
+            background: var(--bg-card);
+            z-index: 100;
+            padding: 20px;
+            border-radius: 15px;
+            box-shadow: 0 5px 20px rgba(0,0,0,0.3);
+            margin-bottom: 30px;
+            border: 1px solid var(--border-color);
+        }
+
+        .quick-stats-row {
+            display: flex;
+            justify-content: space-around;
+            margin-top: 20px;
+        }
+
+        .stat-box {
+            text-align: center;
+            padding: 15px;
+            background: var(--bg-secondary);
+            border-radius: 15px;
+            min-width: 120px;
+            border: 1px solid var(--border-color);
+        }
+
+        .stat-number {
+            font-size: 32px;
+            font-weight: bold;
+            color: var(--accent-purple);
+        }
+
+        .stat-label {
+            font-size: 13px;
+            color: var(--text-secondary);
+            margin-top: 5px;
+        }
+
+        /* 탭 스타일 */
+        .nav-pills .nav-link {
+            color: var(--accent-purple);
+            font-weight: 600;
+            border: 2px solid var(--border-color);
+            margin: 0 5px;
+            transition: all 0.3s;
+            background: var(--bg-secondary);
+        }
+
+        .nav-pills .nav-link:hover {
+            background: var(--bg-card);
+        }
+
+        .nav-pills .nav-link.active {
+            background: linear-gradient(135deg, var(--accent-purple) 0%, var(--accent-blue) 100%);
+            border-color: transparent;
+            color: white;
+        }
+
+        /* 포인트 카드 */
+        .key-point-card {
+            display: flex;
+            background: var(--bg-card);
+            border-radius: 15px;
+            padding: 20px;
+            margin-bottom: 15px;
+            box-shadow: 0 3px 10px rgba(0,0,0,0.3);
+            border-left: 5px solid var(--accent-purple);
+            transition: all 0.3s;
+            border: 1px solid var(--border-color);
+        }
+
+        .key-point-card:hover {
+            transform: translateX(10px);
+            box-shadow: 0 5px 20px rgba(124, 58, 237, 0.3);
+        }
+
+        .point-number {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            width: 50px;
+            height: 50px;
+            background: linear-gradient(135deg, var(--accent-purple) 0%, var(--accent-blue) 100%);
+            color: white;
+            border-radius: 50%;
+            font-size: 20px;
+            font-weight: bold;
+            margin-right: 20px;
+            flex-shrink: 0;
+        }
+
+        .point-content {
+            flex: 1;
+            font-size: 16px;
+            line-height: 1.8;
+            color: var(--text-primary);
+        }
+
+        /* 쟁점 카드 개선 */
+        .controversy-card-enhanced {
+            background: var(--bg-card);
+            border-radius: 15px;
+            padding: 25px;
+            margin-bottom: 20px;
+            box-shadow: 0 3px 10px rgba(0,0,0,0.3);
+            border-left: 5px solid #ef4444;
+            border: 1px solid var(--border-color);
+        }
+
+        .controversy-header {
+            display: flex;
+            align-items: center;
+            margin-bottom: 15px;
+        }
+
+        .controversy-number {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            width: 40px;
+            height: 40px;
+            background: #ef4444;
+            color: white;
+            border-radius: 50%;
+            font-weight: bold;
+            margin-right: 15px;
+        }
+
+        /* 언론사 카드 */
+        .outlet-card {
+            background: var(--bg-card);
+            border-radius: 15px;
+            padding: 20px;
+            height: 100%;
+            box-shadow: 0 3px 10px rgba(0,0,0,0.3);
+            transition: all 0.3s;
+            border: 1px solid var(--border-color);
+        }
+
+        .outlet-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 8px 25px rgba(0,0,0,0.1);
+        }
+
+        .outlet-card-header {
+            margin-bottom: 15px;
+        }
+
+        .outlet-view-text {
+            font-size: 15px;
+            line-height: 1.8;
+            color: #2d3748;
+        }
+
+        .summary-number {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            width: 30px;
+            height: 30px;
+            background: #667eea;
+            color: white;
+            border-radius: 50%;
+            font-size: 14px;
+            font-weight: bold;
+            margin-right: 10px;
+        }
+
+        #db-log-content .table {
+            background-color: var(--bg-card); /* 배경색을 살짝 더 진하게 */
+            color: var(--text-primary);       /* 글자색을 더 밝게 */
+            font-weight: 500;                 /* 글씨를 약간 더 굵게 */
+            border: 1px solid var(--border-color);
+        }
+
+        /* 테이블 헤더 */
+        #db-log-content .table thead th {
+            background-color: var(--accent-purple); /* 헤더 배경색을 강조 */
+            color: white;
+            font-weight: 700;                       /* 헤더 글씨는 더 굵게 */
+            border-color: var(--accent-purple);
+        }
+
+        /* 테이블 본문 행 (마우스 올렸을 때) */
+        #db-log-content .table-hover tbody tr:hover {
+            background-color: var(--accent-blue); /* 호버 색상을 파란색 계열로 */
+            color: white;
+        }
+
+        /* 테이블 링크 색상 */
+        #db-log-content .table a {
+            color: #93c5fd; /* 링크 색상을 밝은 파란색으로 */
+            font-weight: 600;
+            text-decoration: none;
+        }
+        #db-log-content .table a:hover {
+            text-decoration: underline;
+        }
+
+        /* 날짜별 통계 테이블 총 합계 */
+        #db-trend-table-container tfoot tr {
+            background-color: var(--bg-secondary) !important;
+            font-size: 1.1em;
+        }
+
+
+
+        .highlight-quote {
+            background: #f3e5f5;
+            color: #7b1fa2;
+            padding: 3px 8px;
+            border-radius: 5px;
+            font-style: italic;
+            font-weight: 600;
+            border-left: 3px solid #9c27b0;
+        }
+
+        .key-point-item .lead {
+            font-weight: 600;
+            color: #4a5568;
+        }
+
+        .controversy-item {
+            border-left: 4px solid #f56565;
+            background-color: #fff5f5;
+            padding: 20px;
+            border-radius: 8px;
+            margin-bottom: 15px;
+        }
+        .controversy-item h6 {
+            color: #c53030;
+            font-weight: bold;
+        }
+
+        .outlet-view-item {
+            border-left: 4px solid #4c51bf;
+            background-color: #f0f5ff;
+            padding: 20px;
+            border-radius: 8px;
+            margin-bottom: 15px;
+        }
+
+        /* 주요 포인트도 개선 */
+        .key-point-item {
+            position: relative;
+            padding-left: 40px !important;
+        }
+
+        .key-point-item:before {
+            content: "✓";
+            position: absolute;
+            left: 15px;
+            top: 50%;
+            transform: translateY(-50%);
+            background: #667eea;
+            color: white;
+            width: 25px;
+            height: 25px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+</style>
+</head>
+<body>
+    <!-- 왼쪽: 전체 최신 뉴스 -->
+    <div class="trending-sidebar left" id="latest-news-sidebar">
+        <h5 style="color: #7c3aed; font-weight: bold; margin-bottom: 15px;">
+            📰 실시간 뉴스
+        </h5>
+        <div id="latest-news-list">
+            <div class="text-center text-muted">로딩 중...</div>
+        </div>
+    </div>
+
+    
+
+    <div class="main-container">
+        <div class="search-hero">
+            <h1 class="text-center mb-4">🤖 AI 뉴스 분석 큐레이터</h1>
+            <p class="text-center text-muted mb-4">궁금한 것을 자연스럽게 물어보세요</p>
+            
+            <!-- ✨ 새로 추가: 3단 대시보드 -->
+            <div class="row mb-4">
+                <!-- 왼쪽: 실시간 트렌드 -->
+                <div class="col-md-4">
+                    <div class="dashboard-card">
+                        <h6 class="dashboard-title">
+                            <i class="bi bi-graph-up-arrow"></i> 실시간 급상승
+                        </h6>
+                        <div id="trending-keywords">
+                            <div class="trending-keyword-item">
+                                <span class="rank">1</span>
+                                <span class="keyword">이재명</span>
+                                <span class="badge bg-danger">HOT</span>
+                            </div>
+                            <!-- 동적으로 채워질 예정 -->
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- 중앙: 언론사별 헤드라인 -->
+                <div class="col-md-4">
+                    <div class="dashboard-card">
+                        <h6 class="dashboard-title">
+                            <i class="bi bi-newspaper"></i> 주요 헤드라인
+                        </h6>
+                        <div id="headline-preview">
+                            <div class="headline-item">
+                                <span class="outlet-mini-badge badge-kbs">KBS</span>
+                                <span class="headline-text">이 대통령 소병...</span>
+                            </div>
+                            <!-- 동적으로 채워질 예정 -->
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- 오른쪽: 최근 검색어 -->
+                <div class="col-md-4">
+                    <div class="dashboard-card">
+                        <h6 class="dashboard-title">
+                            <i class="bi bi-clock-history"></i> 최근 검색
+                        </h6>
+                        <div id="recent-searches">
+                            <div class="text-muted small">검색 기록이 없습니다</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- 기존 검색창 유지 -->
+            <div class="natural-search-box">
+                <input type="text" id="natural-query" class="natural-search-input" 
+                    placeholder="예: 중국인 무비자에 대해 알려줘, 최근 부동산 PF 문제가 뭐야?"
+                    onkeypress="if(event.key==='Enter') searchNatural()">
+                <button class="search-btn" onclick="searchNatural()">🔍 분석</button>
+            </div>
+            
+            <!-- 고급 옵션은 접을 수 있게 변경 -->
+            <div class="text-center mt-2">
+                <button class="btn btn-sm btn-link text-muted" type="button" data-bs-toggle="collapse" data-bs-target="#advancedOptions">
+                    ⚙️ 고급 옵션 <i class="bi bi-chevron-down"></i>
+                </button>
+            </div>
+            
+            <div class="collapse" id="advancedOptions">
+                <div class="row mt-3">
+                    <div class="col-md-6">
+                        <div class="form-check form-switch">
+                            <input class="form-check-input" type="checkbox" id="toggle-ocr">
+                            <label class="form-check-label" for="toggle-ocr">
+                                <small>📸 이미지 OCR 분석 (시간 소요)</small>
+                            </label>
+                        </div>
+                    </div>
+                    <div class="col-md-6">
+                        <div class="form-check form-switch">
+                            <input class="form-check-input" type="checkbox" id="toggle-whisper">
+                            <label class="form-check-label" for="toggle-whisper">
+                                <small>🎤 동영상 음성인식 (시간 소요)</small>
+                            </label>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- ⭐⭐⭐ 여기에 새로운 독립 섹션 추가 ⭐⭐⭐ -->
+        <div class="card mb-4" style="background: var(--bg-card); border: 2px solid var(--border-color); border-radius: 20px; padding: 30px;">
+            <h4 class="mb-3" style="color: var(--accent-purple);">
+                📈 검색 트렌드 분석
+            </h4>
+            <div class="row align-items-end mb-3">
+                <div class="col-md-8">
+                    <label class="form-label text-muted small">키워드 입력 (최대 5개, 쉼표로 구분)</label>
+                    <input type="text" id="trend-keywords" class="form-control form-control-lg" 
+                        placeholder="예: 이재명,트럼프,부동산"
+                        style="background: var(--bg-secondary); border: 2px solid var(--accent-purple); color: var(--text-primary);">
+                </div>
+                <div class="col-md-4">
+                    <button class="btn btn-primary btn-lg w-100" onclick="loadTrends()" 
+                        style="background: linear-gradient(135deg, var(--accent-purple) 0%, var(--accent-blue) 100%); border: none;">
+                        🔍 트렌드 조회
+                    </button>
+                </div>
+            </div>
+            
+            <div id="trendChartContainer" style="position: relative; height: 400px; cursor: pointer;">
+                <canvas id="trendChart"></canvas>
+                <div style="position: absolute; bottom: 10px; right: 10px; background: rgba(0,0,0,0.7); padding: 5px 10px; border-radius: 5px; display: none;" id="chart-enlarge-hint">
+                    <small style="color: white;">🔍 클릭하면 크게 볼 수 있습니다</small>
+                </div>
+            </div>
+        </div>
+
+        <!-- ✅ 새로 추가: 실시간 인기 주제 -->
+        <div class="trending-topics-container mb-4" style="background: white; border-radius: 20px; padding: 30px; box-shadow: 0 5px 20px rgba(0,0,0,0.08);">
+            <h5 style="color: #667eea; font-weight: bold; margin-bottom: 20px;">
+                🔥 지금 주목받는 주제
+            </h5>
+            <div class="d-flex flex-wrap gap-2">
+                <button class="btn btn-outline-primary" onclick="quickSearch('이재명')">이재명</button>
+                <button class="btn btn-outline-primary" onclick="quickSearch('부동산')">부동산</button>
+                <button class="btn btn-outline-primary" onclick="quickSearch('트럼프')">트럼프</button>
+                <button class="btn btn-outline-primary" onclick="quickSearch('인공지능')">AI/인공지능</button>
+                <button class="btn btn-outline-primary" onclick="quickSearch('경제 위기')">경제 위기</button>
+                <button class="btn btn-outline-primary" onclick="quickSearch('북한')">북한</button>
+                <button class="btn btn-outline-primary" onclick="quickSearch('의료 파업')">의료 파업</button>
+                <button class="btn btn-outline-primary" onclick="quickSearch('전기차')">전기차</button>
+            </div>
+            <p class="text-muted small mt-3 mb-0">
+                💡 관심 있는 주제를 클릭하면 최신 뉴스를 바로 분석해드립니다
+            </p>
+        </div>
+        
+
+       
+
+        <!-- 로딩 상태 -->
+        <div id="loading-area" class="analysis-result" style="display: none;">
+            <div class="loading-spinner">
+                <div class="spinner-border text-primary" style="width: 3rem; height: 3rem;"></div>
+                <p class="mt-3"><strong id="loading-text">분석 중...</strong></p>
+            </div>
+        </div>
+
+        <!-- 분석 결과 영역 -->
+        <div id="result-area"></div>
+    </div>
+
+    <!-- ▼▼▼ 이 부분을 <body> 태그 닫기 직전에 추가하세요! ▼▼▼ -->
+    <div class="modal fade" id="chartModal" tabindex="-1" aria-hidden="true">
+        <div class="modal-dialog modal-xl">
+            <div class="modal-content" style="background: var(--bg-card);">
+                <div class="modal-header" style="border-bottom: 1px solid var(--border-color);">
+                    <h5 class="modal-title" id="chartModalLabel">차트 크게 보기</h5>
+                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body text-center">
+                    <img id="modalChartImage" src="" class="img-fluid" alt="확대된 차트">
+                </div>
+            </div>
+        </div>
+    </div>
+
+
+
+<script>
+
+    // ⭐⭐⭐ 페이지 로드 시 사이드바 인기 뉴스 가져오기 ⭐⭐⭐
+    document.addEventListener('DOMContentLoaded', async () => {
+
+        await loadDashboardData(); // ✅ 이 줄 추가
+        loadRecentSearches();      // ✅ 이 줄 추가
+
+        await loadTrendingNews();
+        await loadTrends(); // 트렌드도 자동 로드
+        
+    });
+
+    async function loadTrendingNews() {
+        // 전체 최신 뉴스 로드
+        try {
+            const response = await fetch('/get-latest-headlines');
+            const data = await response.json();
+            
+            if (!data.error && data.articles.length > 0) {
+                const listElement = document.getElementById('latest-news-list');
+                // ⭐ 핵심 수정: onclick 이벤트에서 searchFromTrending 함수를 호출하도록 변경
+                listElement.innerHTML = data.articles.map((article, index) => `
+                    <div class="trending-item" 
+                         onclick="searchFromTrending(
+                             '${article.title.replace(/'/g, "\\'")}',
+                             '${article.url}',
+                             '${article.outlet}',
+                             '${article.thumbnail_url || ''}'
+                         )">
+                        <span class="badge badge-${article.outlet.toLowerCase()} mb-1">${index + 1}</span>
+                        <h6>${article.title.length > 60 ? article.title.substring(0, 60) + '...' : article.title}</h6>
+                        <small style="color: var(--text-secondary);">${article.outlet} | ${article.date}</small>
+                    </div>
+                `).join('');
+            }
+        } catch (e) {
+            document.getElementById('latest-news-list').innerHTML = 
+                '<div class="text-danger small">로딩 실패</div>';
+        }
+    }
+
+    // 트렌드 차트 로드
+    let trendChartInstance = null;
+    
+    async function loadTrends() {
+        const keywordsInput = document.getElementById('trend-keywords').value.trim();
+        
+        if (!keywordsInput) {
+            alert('키워드를 입력하세요 (예: 이재명,트럼프)');
+            return;
+        }
+        
+        // ⭐ 쉼표로 분리하고 공백 제거
+        const keywords = keywordsInput.split(',').map(k => k.trim()).filter(k => k.length > 0);
+        
+        if (keywords.length === 0) {
+            alert('유효한 키워드가 없습니다');
+            return;
+        }
+        
+        if (keywords.length > 5) {
+            alert('키워드는 최대 5개까지 입력 가능합니다');
+            return;
+        }
+        
+        // ⭐ 날짜 계산 (최근 30일)
+        const today = new Date();
+        const monthAgo = new Date(today);
+        monthAgo.setDate(monthAgo.getDate() - 30);
+        
+        const startDate = monthAgo.toISOString().split('T')[0]; // YYYY-MM-DD
+        const endDate = today.toISOString().split('T')[0];
+        
+        // ⭐ 로딩 표시
+        const chartCanvas = document.getElementById('trendChart');
+        const parentDiv = chartCanvas.parentElement;
+        
+        // 임시 로딩 메시지
+        const loadingDiv = document.createElement('div');
+        loadingDiv.id = 'trend-loading';
+        loadingDiv.className = 'text-center text-muted small mt-2';
+        loadingDiv.innerHTML = '<div class="spinner-border spinner-border-sm me-2"></div>로딩 중...';
+        parentDiv.appendChild(loadingDiv);
+        
+        try {
+            const response = await fetch('/get-news-trends', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({
+                    keywords: keywords,
+                    start_date: startDate,
+                    end_date: endDate
+                })
+            });
+            
+            const data = await response.json();
+            
+            // ⭐ 로딩 제거
+            if (loadingDiv) loadingDiv.remove();
+            
+            if (data.success && data.trends && data.trends.length > 0) {
+                renderTrendChart(data.trends);
+            } else {
+                alert('트렌드 조회 실패:\n' + (data.error || '알 수 없는 오류'));
+                
+                // 기본 차트 표시
+                renderTrendChart([]);
+            }
+            
+        } catch (error) {
+            if (loadingDiv) loadingDiv.remove();
+            alert('트렌드 조회 실패:\n' + error.message);
+            console.error('트렌드 오류:', error);
+        }
+    }
+    
+    function renderTrendChart(trends) {
+        const ctx = document.getElementById('trendChart');
+        
+        if (!ctx) {
+            console.error('차트 캔버스를 찾을 수 없습니다');
+            return;
+        }
+        
+        // ⭐ 데이터가 없을 경우 처리
+        if (!trends || trends.length === 0) {
+            // 기존 차트 제거
+            if (trendChartInstance) {
+                trendChartInstance.destroy();
+                trendChartInstance = null;
+            }
+            
+            // 안내 메시지 표시
+            ctx.parentElement.innerHTML = `
+                <div class="text-center text-muted small p-3">
+                    <p>📊 트렌드 데이터가 없습니다</p>
+                    <p>키워드를 입력하고 "트렌드 조회" 버튼을 눌러주세요</p>
+                </div>
+                <canvas id="trendChart" style="max-height: 300px; display: none;"></canvas>
+            `;
+            return;
+        }
+        
+        // ⭐ 차트 표시
+        const canvas = document.getElementById('trendChart');
+        if (canvas) canvas.style.display = 'block';
+        
+        // ⭐ 날짜 레이블 추출 (첫 번째 키워드 기준)
+        const labels = trends[0].data.map(d => {
+            // YYYY-MM-DD 형식을 MM/DD로 변환
+            const date = d.period;
+            if (date.length === 10) {
+                return date.substring(5).replace('-', '/'); // 10/23
+            }
+            return date;
+        });
+        
+        // ⭐ 각 키워드별 데이터셋 생성
+        const colors = ['#7c3aed', '#3b82f6', '#10b981', '#f59e0b', '#ef4444'];
+        const datasets = trends.map((trend, index) => ({
+            label: trend.title,
+            data: trend.data.map(d => d.ratio),
+            borderColor: colors[index % colors.length],
+            backgroundColor: 'transparent',
+            borderWidth: 3,
+            tension: 0.4,
+            pointRadius: 4,
+            pointHoverRadius: 6,
+            pointBackgroundColor: colors[index % colors.length],
+            pointBorderColor: '#fff',
+            pointBorderWidth: 2
+        }));
+        
+        // ⭐ 기존 차트 제거
+        if (trendChartInstance) {
+            trendChartInstance.destroy();
+        }
+        
+        // ⭐ 새 차트 생성
+        trendChartInstance = new Chart(ctx.getContext('2d'), {
+            type: 'line',
+            data: { labels, datasets },
+            options: {
+                responsive: true,
+                maintainAspectRatio: true,
+                interaction: {
+                    mode: 'index',
+                    intersect: false
+                },
+                plugins: {
+                    legend: {
+                        display: true,
+                        position: 'bottom',
+                        labels: {
+                            color: '#e4e4e7',
+                            font: { size: 11 },
+                            padding: 10,
+                            usePointStyle: true
+                        }
+                    },
+                    tooltip: {
+                        backgroundColor: 'rgba(0,0,0,0.8)',
+                        titleColor: '#fff',
+                        bodyColor: '#fff',
+                        borderColor: '#7c3aed',
+                        borderWidth: 1,
+                        padding: 10,
+                        displayColors: true,
+                        callbacks: {
+                            label: function(context) {
+                                return `${context.dataset.label}: ${context.parsed.y}`;
+                            }
+                        }
+                    }
+                },
+                scales: {
+                    y: {
+                        beginAtZero: true,
+                        ticks: {
+                            color: '#a1a1aa',
+                            font: { size: 10 }
+                        },
+                        grid: {
+                            color: 'rgba(255,255,255,0.1)',
+                            drawBorder: false
+                        }
+                    },
+                    x: {
+                        ticks: {
+                            color: '#a1a1aa',
+                            font: { size: 9 },
+                            maxRotation: 45,
+                            minRotation: 0
+                        },
+                        grid: {
+                            color: 'rgba(255,255,255,0.05)',
+                            drawBorder: false
+                        }
+                    }
+                }
+            }
+        });
+        
+        console.log('✅ 트렌드 차트 렌더링 완료');
+
+        // ▼▼▼ 이 부분을 기존 코드 대신 사용하거나, 맨 마지막에 추가하세요. ▼▼▼
+        const chartContainer = document.getElementById('trendChartContainer');
+        chartContainer.onclick = function() {
+            if (trendChartInstance) { // 차트 인스턴스가 있는지 확인
+                // Chart.js 3.x 이상에서는 toBase64Image() 메소드를 사용합니다.
+                const imageUrl = trendChartInstance.toBase64Image(); 
+                showChartInModal(imageUrl, '검색 트렌드 상세보기');
+            }
+        };
+        // "크게 보기" 힌트를 표시합니다.
+        document.getElementById('chart-enlarge-hint').style.display = 'block';
+        
+
+    }
+
+
+    // ✅ 빠른 검색 함수 추가
+    function quickSearch(keyword) {
+        document.getElementById('natural-query').value = keyword;
+        searchNatural();
+    }
+
+   
+
+    function renderTrendingSidebar(media, articles) {
+        const listElement = document.getElementById(`${media}-trending-list`);
+        
+        // ⭐ 이 부분을 수정하여 모든 언론사 뱃지 색상을 지원
+        const badgeColor = `badge-${media}`;
+        
+        listElement.innerHTML = articles.map((article, index) => `
+            <div class="trending-item" 
+                onclick="searchFromTrending(
+                    '${article.title.replace(/'/g, "\\'")}',
+                    '${article.url}',
+                    '${media}',
+                    '${article.thumbnail_url || ''}'
+                )">
+                <span class="badge ${badgeColor} mb-1">${index + 1}</span>
+                <h6>${article.title.length > 60 ? article.title.substring(0, 60) + '...' : article.title}</h6>
+            </div>
+        `).join('');
+    }
+
+        // 2. 사이드바 클릭 시 호출될 단일 분석 전용 함수
+    async function searchFromTrending(title, url, media, thumbnailUrl) {
+        const resultArea = document.getElementById('result-area');
+        const loadingArea = document.getElementById('loading-area');
+        const loadingText = document.getElementById('loading-text');
+        
+        // 메인 검색창 비우기
+        document.getElementById('natural-query').value = '';
+        
+        loadingArea.style.display = 'block';
+        loadingText.textContent = `"${title.substring(0, 20)}..." 기사 분석 중...`;
+        resultArea.innerHTML = '';
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+        
+        try {
+            // '/analyze-single-article' API 호출
+            const response = await fetch('/analyze-single-article', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({
+                    url: url,
+                    media: media,
+                    title: title,
+                    thumbnail_url: thumbnailUrl
+                })
+            });
+            
+            if (!response.ok) {
+                const errorData = await response.json();
+                throw new Error(errorData.error || '분석에 실패했습니다.');
+            }
+            
+            const data = await response.json();
+            
+            // 단일 기사 분석 결과를 보여주는 간단한 HTML 렌더링
+            resultArea.innerHTML = `
+                <div class="analysis-result" style="animation: fadeIn 0.5s ease-out;">
+                    <h2 class="mb-3">${data.title}</h2>
+                    
+                    <div class="info-block">
+                        <h5><i class="bi bi-robot"></i> AI 요약</h5>
+                        <p class="lead mb-0">${data.summary.replace(/\n/g, '<br>')}</p>
+                    </div>
+                    
+                    <div class="text-center mt-4">
+                        <a href="${data.url}" target="_blank" class="btn btn-primary btn-lg">
+                            <i class="bi bi-box-arrow-up-right"></i> 원문 기사 보기
+                        </a>
+                        <button class="btn btn-secondary btn-lg ms-2" onclick="location.reload()">
+                            <i class="bi bi-arrow-clockwise"></i> 새 분석 시작하기
+                        </button>
+                    </div>
+                </div>
+            `;
+            
+        } catch (error) {
+            resultArea.innerHTML = `
+                <div class="alert alert-danger">
+                    <h4>❌ 단일 기사 분석 실패</h4>
+                    <p>${error.message}</p>
+                </div>`;
+        } finally {
+            loadingArea.style.display = 'none';
+        }
+    }
+
+    let currentAnalysis = null;
+    let topicSelectionData = null; // ⭐ 데이터를 저장할 전역 변수
+
+    // ⭐⭐⭐ 여기에 언론사 선택 헬퍼 함수 추가 ⭐⭐⭐
+    function selectAllOutlets() {
+        const select = document.getElementById('outlet-select');
+        for (let option of select.options) {
+            option.selected = true;
+        }
+        alert('모든 언론사가 선택되었습니다. 검색 범위가 넓어 시간이 오래 걸릴 수 있습니다.');
+    }
+
+    function selectMainOutlets() {
+        const select = document.getElementById('outlet-select');
+        const mainOutlets = ['KBS', 'SBS', 'YTN', '연합뉴스', 'JTBC', 'MBC'];
+        for (let option of select.options) {
+            option.selected = mainOutlets.includes(option.value);
+        }
+    }
+
+    function selectNewspapers() {
+        const select = document.getElementById('outlet-select');
+        const newspapers = ['조선일보', '중앙일보', '동아일보', '한겨레', '경향신문', '한국일보'];
+        for (let option of select.options) {
+            option.selected = newspapers.includes(option.value);
+        }
+    }
+    
+    async function searchNatural() {
+        const query = document.getElementById('natural-query').value.trim();
+        if (!query) {
+            alert('질문을 입력해주세요.');
+            return;
+        }
+
+        saveRecentSearch(query);
+        loadRecentSearches();
+        
+        const loadingArea = document.getElementById('loading-area');
+        const loadingText = document.getElementById('loading-text');
+        const resultArea = document.getElementById('result-area');
+
+        loadingArea.style.display = 'block';
+        resultArea.innerHTML = '';
+
+        const enableOCR = document.getElementById('toggle-ocr').checked;
+        const enableWhisper = document.getElementById('toggle-whisper').checked;
+
+        try {
+            loadingText.textContent = `'${query}' 검색 중...`;
+            
+            const response = await fetch('/natural-search', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({
+                    query: query,
+                    enable_ocr: enableOCR,
+                    enable_whisper: enableWhisper
+                })
+            });
+
+            if (!response.ok) throw new Error(`서버 오류: ${response.status}`);
+
+            const data = await response.json();
+
+            // ⭐⭐⭐ [디버깅용 코드 추가] ⭐⭐⭐
+            console.log("🔥 서버 응답 데이터 전체:", data);
+            console.log("🔥 키워드 목록:", data.extracted_keywords);
+        
+            
+            // ⭐⭐⭐ 서버가 이제 extracted_keywords를 보내주므로 이 코드가 정상 작동합니다 ⭐⭐⭐
+            if (data.extracted_keywords && data.extracted_keywords.length > 0) {
+                console.log("✅ 서버 키워드 수신 성공:", data.extracted_keywords[0]);
+                updateHeadlinesWithKeyword(data.extracted_keywords[0]);
+            } else {
+                // 만약의 경우를 대비해 입력값으로 백업
+                updateHeadlinesWithKeyword(query); 
+            }
+
+            // 주제 선택 화면이 뜨더라도 위에서 이미 헤드라인은 바뀝니다.
+            if (data.needs_topic_selection) {
+                renderTopicSelection(data);
+                return;
+            }
+
+            
+            if (data.error) throw new Error(data.error);
+
+            currentAnalysis = data.analysis;
+            renderAnalysisResult(data);
+
+        } catch (error) {
+            resultArea.innerHTML = `
+                <div class="analysis-result">
+                    <div class="alert alert-danger">❌ 분석 실패: ${error.message}</div>
+                </div>`;
+        } finally {
+            loadingArea.style.display = 'none';
+        }
+    }
+
+    function renderTopicSelection(data) {
+        topicSelectionData = data; // ⭐ 데이터 저장
+        const resultArea = document.getElementById('result-area');
+        
+        const topicsWithScore = Object.entries(data.topics).map(([topic, topicInfo]) => {
+            return {
+                topic,
+                articles: data.grouped_articles[topic].articles,
+                summary: topicInfo.summary,
+                count: topicInfo.count,
+                importance: topicInfo.importance
+            };
+        }).sort((a, b) => b.importance - a.importance);
+        
+        const maxImportance = Math.max(...topicsWithScore.map(t => t.importance));
+        
+        resultArea.innerHTML = `
+            <div class="analysis-result">
+                <div class="text-center mb-4">
+                    <h2 class="mb-3">🔍 "${data.original_query}"</h2>
+                    <p class="lead text-muted">${data.message}</p>
+                </div>
+                
+                <div class="col-12 mb-4">
+                    <button class="btn btn-primary btn-lg w-100 p-4" 
+                            style="background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); border: none;"
+                            onclick="analyzeAllTopics()">
+                        🔍 전체 주제 종합 분석 (${data.total_articles}개 기사)
+                    </button>
+                </div>
+                
+                <div class="card shadow-sm mb-4">
+                    <div class="card-header" style="background: linear-gradient(135deg, #f0f5ff 0%, #e0e7ff 100%);">
+                        <h4 class="mb-0">📊 주제별 중요도 분석</h4>
+                    </div>
+                    <div class="card-body p-0">
+                        <table class="table table-hover mb-0">
+                            <thead style="background: #f8f9fa;">
+                                <tr>
+                                    <th style="width: 5%;">순위</th>
+                                    <th style="width: 30%;">주제</th>
+                                    <th style="width: 15%;">기사 수</th>
+                                    <th style="width: 25%;">중요도</th>
+                                    <th style="width: 25%;">액션</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                ${topicsWithScore.map((item, index) => {
+                                    const percentage = (item.importance / maxImportance * 100).toFixed(0);
+                                    const barColor = index === 0 ? '#ff6b6b' : (index === 1 ? '#ffa500' : '#667eea');
+                                    const safeId = item.topic.replace(/\s/g, '-').replace(/[()\[\]'"]/g, '');
+                                    
+                                    return `
+                                    <tr style="cursor: pointer;" onclick="selectTopic('${item.topic.replace(/'/g, "\\'")}')">
+                                        <td class="text-center">
+                                            <span class="badge ${index === 0 ? 'bg-danger' : (index === 1 ? 'bg-warning' : 'bg-primary')}" 
+                                                style="font-size: 16px; padding: 8px 12px;">
+                                                ${index + 1}
+                                            </span>
+                                        </td>
+                                        <td>
+                                            <strong>${item.topic}</strong>
+                                            ${item.summary ? `<br><small class="text-muted">${item.summary.substring(0, 50)}...</small>` : ''}
+                                        </td>
+                                        <td class="text-center">
+                                            <span class="badge bg-info" style="font-size: 14px;">${item.count}개</span>
+                                        </td>
+                                        <td>
+                                            <div class="d-flex align-items-center">
+                                                <div class="progress flex-grow-1" style="height: 25px;">
+                                                    <div class="progress-bar" 
+                                                        role="progressbar" 
+                                                        style="width: ${percentage}%; background: ${barColor};"
+                                                        aria-valuenow="${percentage}" 
+                                                        aria-valuemin="0" 
+                                                        aria-valuemax="100">
+                                                        <strong>${percentage}%</strong>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        </td>
+                                        <td class="text-center">
+                                            <button class="btn btn-sm btn-outline-primary" 
+                                                    onclick="event.stopPropagation(); toggleArticlePreview('${safeId}')">
+                                                📋 목록 보기
+                                            </button>
+                                        </td>
+                                    </tr>
+                                    <tr id="preview-row-${safeId}" style="display: none;">
+                                        <td colspan="5" style="background: #f8f9fa;">
+                                            <div class="p-3">
+                                                <strong>📰 포함된 기사 목록</strong>
+                                                <button class="btn btn-sm btn-outline-danger float-end" 
+                                                        onclick="event.stopPropagation(); this.parentElement.parentElement.parentElement.style.display='none';">
+                                                    닫기
+                                                </button>
+                                                <ol class="mt-2">
+                                                    ${item.articles.slice(0, 10).map(article => `
+                                                        <li class="mb-1">
+                                                            <small>[${article.outlet.toUpperCase()}]</small> ${article.title}
+                                                        </li>
+                                                    `).join('')}
+                                                    ${item.count > 10 ? `<li class="text-muted">...외 ${item.count - 10}개</li>` : ''}
+                                                </ol>
+                                            </div>
+                                        </td>
+                                    </tr>
+                                    `;
+                                }).join('')}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+                
+                <div class="text-center mt-4">
+                    <button class="btn btn-secondary btn-lg" onclick="location.reload()">
+                        🔙 처음부터 다시 검색
+                    </button>
+                </div>
+            </div>
+        `;
+    }
+
+    function toggleArticlePreview(safeId) {
+        const previewRow = document.getElementById(`preview-row-${safeId}`);
+        if (previewRow) {
+            // 이미 열려있는 다른 모든 미리보기 행을 닫습니다.
+            document.querySelectorAll('[id^="preview-row-"]').forEach(row => {
+                if (row.id !== `preview-row-${safeId}`) {
+                    row.style.display = 'none';
+                }
+            });
+            // 현재 클릭한 행의 표시 상태를 토글합니다.
+            previewRow.style.display = previewRow.style.display === 'none' ? 'table-row' : 'none';
+        }
+    }
+
+    async function selectTopic(topic) {
+        if (!topicSelectionData) {
+            alert("데이터가 없습니다. 다시 검색해주세요.");
+            return;
+        }
+        await analyzeTopics(topic, { selected_topic: topic });
+    }
+
+    async function analyzeAllTopics() {
+        if (!topicSelectionData) {
+            alert("데이터가 없습니다. 다시 검색해주세요.");
+            return;
+        }
+        await analyzeTopics("전체 주제", { analyze_all: true });
+    }
+
+    async function analyzeTopics(topicName, options) {
+        const loadingArea = document.getElementById('loading-area');
+        const loadingText = document.getElementById('loading-text');
+        
+        loadingArea.style.display = 'block';
+        loadingText.textContent = `'${topicName}' 분석 중...`;
+        
+        try {
+            const response = await fetch('/natural-search', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({
+                    query: topicSelectionData.original_query,
+                    outlets: ['kbs', 'sbs', 'ytn', 'yonhap'],
+                    grouped_articles: topicSelectionData.grouped_articles,
+                    enable_ocr: document.getElementById('toggle-ocr').checked,
+                    enable_whisper: document.getElementById('toggle-whisper').checked,
+                    ...options
+                })
+            });
+            
+            if (!response.ok) throw new Error(`서버 오류: ${response.status}`);
+            
+            const data = await response.json();
+            
+            if (data.error) throw new Error(data.error);
+            
+            currentAnalysis = data.analysis;
+            renderAnalysisResult(data);
+            
+        } catch (error) {
+            document.getElementById('result-area').innerHTML = `
+                <div class="analysis-result">
+                    <div class="alert alert-danger">
+                        <h4>❌ 분석 실패</h4>
+                        <p>${error.message}</p>
+                    </div>
+                    <button class="btn btn-secondary mt-3" onclick="location.reload()">
+                        🔙 다시 시도
+                    </button>
+                </div>`;
+        } finally {
+            loadingArea.style.display = 'none';
+        }
+    }
+
+    // ⭐⭐⭐ 전체 교체 ⭐⭐⭐
+    function renderAmbiguousResult(data) {
+        const resultArea = document.getElementById('result-area');
+        
+        // 백엔드에서 categories가 있으면 사용, 없으면 기존 suggestions 사용
+        const hasCategories = data.suggestions && typeof data.suggestions === 'object' && data.suggestions.categories;
+        
+        if (hasCategories) {
+            // ⭐ 새로운 카테고리 기반 UI
+            const categories = data.suggestions.categories;
+            const popularNow = data.suggestions.popular_now ? data.suggestions.popular_now[0] : null;
+            
+            let categoriesHTML = '';
+            let allKeywords = [];
+            
+            Object.entries(categories).forEach(([categoryName, keywords]) => {
+                categoriesHTML += `
+                    <div class="col-md-4 mb-4">
+                        <div class="card h-100 shadow-sm">
+                            <div class="card-header" style="background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); color: white;">
+                                <h5 class="mb-0">${categoryName}</h5>
+                            </div>
+                            <div class="card-body">
+                                ${keywords.map(kw => {
+                                    allKeywords.push(kw);
+                                    return `
+                                        <button class="btn btn-outline-primary w-100 mb-2 text-start suggestion-keyword-btn" 
+                                                data-keyword="${kw.replace(/'/g, '&apos;')}"
+                                                onclick="selectSuggestion('${kw.replace(/'/g, "\\'")}')">
+                                            <i class="bi bi-search"></i> ${kw}
+                                        </button>
+                                    `;
+                                }).join('')}
+                            </div>
+                        </div>
+                    </div>
+                `;
+            });
+            
+            resultArea.innerHTML = `
+                <div class="analysis-result">
+                    <!-- 헤더 -->
+                    <div class="text-center mb-4">
+                        <h2 class="mb-3">🤔 "${data.original_query}"</h2>
+                        <p class="lead text-muted">너무 광범위한 질문이에요. 아래에서 관심 있는 주제를 선택해주세요!</p>
+                    </div>
+                    
+                    <!-- 🔥 급상승 키워드 (있을 경우만) -->
+                    ${popularNow ? `
+                        <div class="alert alert-info mb-4" style="background: linear-gradient(135deg, #ffeaa7 0%, #fdcb6e 100%); border: none;">
+                            <h5 class="mb-2">🔥 지금 가장 핫한 이슈</h5>
+                            <button class="btn btn-dark btn-lg" onclick="selectSuggestion('${popularNow.replace(/'/g, "\\'")}')">
+                                ${popularNow} 🔥
+                            </button>
+                        </div>
+                    ` : ''}
+                    
+                    <!-- 카테고리별 추천 -->
+                    <div class="row">
+                        ${categoriesHTML}
+                    </div>
+                    
+                    <!-- 제외 필터 옵션 -->
+                    <div class="card mt-4 mb-4" style="background: #f8f9fa;">
+                        <div class="card-body">
+                            <h5 class="mb-3">🚫 특정 주제 제외하고 검색하기</h5>
+                            <p class="text-muted small">관심 없는 주제는 체크 해제하세요 (선택된 주제만 검색됩니다)</p>
+                            <div class="row">
+                                ${allKeywords.map((kw, idx) => `
+                                    <div class="col-md-3 mb-2">
+                                        <div class="form-check">
+                                            <input class="form-check-input exclude-keyword-check" 
+                                                type="checkbox" 
+                                                value="${kw}" 
+                                                id="exclude-${idx}" 
+                                                checked>
+                                            <label class="form-check-label" for="exclude-${idx}">
+                                                ${kw}
+                                            </label>
+                                        </div>
+                                    </div>
+                                `).join('')}
+                            </div>
+                            <button class="btn btn-success mt-3" onclick="searchWithSelectedKeywords()">
+                                ✅ 선택한 주제로 검색하기
+                            </button>
+                        </div>
+                    </div>
+                    
+                    <!-- 직접 입력 옵션 -->
+                    <div class="card mt-4">
+                        <div class="card-body">
+                            <h5 class="mb-3">✍️ 원하는 게 없나요? 직접 입력해보세요</h5>
+                            <div class="input-group">
+                                <input type="text" 
+                                    id="custom-search-input" 
+                                    class="form-control form-control-lg" 
+                                    placeholder="예: 이재명 선거법, 부동산 PF 대책"
+                                    onkeypress="if(event.key==='Enter') selectSuggestion(document.getElementById('custom-search-input').value)">
+                                <button class="btn btn-primary btn-lg" 
+                                        onclick="selectSuggestion(document.getElementById('custom-search-input').value)">
+                                    🔍 검색
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- 취소 버튼 -->
+                    <div class="text-center mt-4">
+                        <button class="btn btn-secondary btn-lg" onclick="location.reload()">
+                            🔙 처음부터 다시 검색
+                        </button>
+                    </div>
+                </div>
+            `;
+            
+        } else {
+            // ⭐ 기존 방식 (하위 호환)
+            resultArea.innerHTML = `
+                <div class="analysis-result">
+                    <h3 class="mb-4">🤔 "${data.original_query}"</h3>
+                    <p class="lead">${data.message}</p>
+                    
+                    <div class="row mt-4">
+                        ${data.suggestions.map((suggestion, index) => `
+                            <div class="col-md-6 mb-3">
+                                <button class="btn btn-outline-primary w-100 p-3" 
+                                        onclick="selectSuggestion('${suggestion.replace(/'/g, "\\'")}')">
+                                    ${index + 1}. ${suggestion}
+                                </button>
+                            </div>
+                        `).join('')}
+                    </div>
+                    
+                    <div class="mt-4 text-center">
+                        <button class="btn btn-secondary" onclick="location.reload()">
+                            🔙 다시 검색하기
+                        </button>
+                    </div>
+                </div>
+            `;
+        }
+    }
+
+    // ⭐⭐⭐ 새로운 함수 추가 ⭐⭐⭐
+    async function searchWithSelectedKeywords() {
+        const selectedKeywords = [];
+        document.querySelectorAll('.exclude-keyword-check:checked').forEach(checkbox => {
+            selectedKeywords.push(checkbox.value);
+        });
+        
+        if (selectedKeywords.length === 0) {
+            alert('최소 1개 이상의 주제를 선택해주세요!');
+            return;
+        }
+        
+        // 선택된 키워드들을 OR 조건으로 검색
+        const combinedQuery = selectedKeywords.join(' OR ');
+        document.getElementById('natural-query').value = combinedQuery;
+        await searchNatural();
+    }
+
+    // ⭐ 추천 옵션 선택 함수
+    async function selectSuggestion(suggestion) {
+        document.getElementById('natural-query').value = suggestion;
+        await searchNatural();
+    }
+
+    // ▼▼▼ 이 함수를 새로 추가하세요! ▼▼▼
+    function showChartInModal(imageSrc, title) {
+        document.getElementById('modalChartImage').src = imageSrc;
+        document.getElementById('chartModalLabel').textContent = title;
+    }
+
+
+
+   
+
+    // ⭐⭐⭐ 수정된 완성 코드입니다 ⭐⭐⭐
+    function renderAnalysisResult(data) {
+        const analysis = data.analysis;
+        const resultArea = document.getElementById('result-area');
+
+        currentAnalysis = {
+            ...analysis,
+            full_articles: data.full_articles || []
+        };
+
+        // 🔥 완전히 새로운 탭 기반 UI
+        let html = `
+            <div class="analysis-result">
+                <!-- 상단 요약 고정 -->
+                <div class="sticky-summary">
+                    <h2 class="mb-3">📊 "${data.query}" 분석 결과</h2>
+                    <div class="quick-stats-row">
+                        <div class="stat-box">
+                            <div class="stat-number">${analysis.total_articles || 0}</div>
+                            <div class="stat-label">분석 기사</div>
+                        </div>
+                        <div class="stat-box">
+                            <div class="stat-number">${Object.keys(analysis.outlet_comparison || {}).length}</div>
+                            <div class="stat-label">언론사</div>
+                        </div>
+                        <div class="stat-box">
+                            <div class="stat-number">${analysis.keywords?.length || 0}</div>
+                            <div class="stat-label">핵심 키워드</div>
+                        </div>
+                        <div class="stat-box">
+                            <div class="stat-number">${analysis.controversies?.length || 0}</div>
+                            <div class="stat-label">주요 쟁점</div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 탭 네비게이션 -->
+                <ul class="nav nav-pills nav-fill mb-4" id="analysisTabs" role="tablist">
+                    <li class="nav-item" role="presentation">
+                        <button class="nav-link active" id="summary-tab" data-bs-toggle="pill" 
+                            data-bs-target="#summary-content" type="button">
+                            📝 핵심 요약
+                        </button>
+                    </li>
+                    <li class="nav-item" role="presentation">
+                        <button class="nav-link" id="points-tab" data-bs-toggle="pill" 
+                            data-bs-target="#points-content" type="button">
+                            💡 주요 포인트
+                        </button>
+                    </li>
+                    <li class="nav-item" role="presentation">
+                        <button class="nav-link" id="controversy-tab" data-bs-toggle="pill" 
+                            data-bs-target="#controversy-content" type="button">
+                            ⚖️ 쟁점 분석
+                        </button>
+                    </li>
+                    <li class="nav-item" role="presentation">
+                        <button class="nav-link" id="outlets-tab" data-bs-toggle="pill" 
+                            data-bs-target="#outlets-content" type="button">
+                            📰 언론사별 시각
+                        </button>
+                    </li>
+                    <li class="nav-item" role="presentation">
+                        <button class="nav-link" id="timeline-tab" data-bs-toggle="pill" 
+                            data-bs-target="#timeline-content" type="button">
+                            📅 타임라인
+                        </button>
+                    </li>
+                    <li class="nav-item" role="presentation">
+                        <button class="nav-link" id="charts-tab" data-bs-toggle="pill" 
+                            data-bs-target="#charts-content" type="button">
+                            📊 통계 시각화
+                        </button>
+                    </li>
+                    <li class="nav-item" role="presentation">
+                        <button class="nav-link" id="db-log-tab" data-bs-toggle="pill" 
+                            data-bs-target="#db-log-content" type="button" onclick="loadLoggedArticles()">
+                            📚 DB 기록 보기
+                        </button>
+                    </li>
+                </ul>
+
+                <!-- 탭 컨텐츠 -->
+                <div class="tab-content" id="analysisTabContent">
+                    <!-- 1. 핵심 요약 탭 -->
+                    <div class="tab-pane fade show active" id="summary-content">
+                        <div class="summary-enhanced-box">
+                            ${analysis.summary.map((item, index) => {
+                                const highlightedItem = item.replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>');
+                                return `
+                                    <div class="summary-sentence" style="animation: fadeIn 0.5s ease-out ${index * 0.1}s backwards;">
+                                        <span class="summary-number">${index + 1}</span>
+                                        ${highlightedItem}
+                                    </div>
+                                `;
+                            }).join('')}
+                        </div>
+                        
+                        ${analysis.wordcloud_image ? `
+                            <div class="wordcloud-container mt-4">
+                                <h5 class="text-center mb-3">☁️ 키워드 워드클라우드</h5>
+                                <img src="data:image/png;base64,${analysis.wordcloud_image}" 
+                                    alt="워드클라우드" class="wordcloud-image">
+                            </div>
+                        ` : ''}
+                    </div>
+
+                    <!-- 2. 주요 포인트 탭 -->
+                    <div class="tab-pane fade" id="points-content">
+                        ${analysis.key_points.map((point, index) => `
+                            <div class="key-point-card" style="animation: fadeIn 0.5s ease-out ${index * 0.1}s backwards;">
+                                <div class="point-number">${index + 1}</div>
+                                <div class="point-content">
+                                    ${point.replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>')}
+                                </div>
+                            </div>
+                        `).join('')}
+                    </div>
+
+                    <!-- 3. 쟁점 분석 탭 -->
+                    <div class="tab-pane fade" id="controversy-content">
+                        ${analysis.controversies && analysis.controversies.length > 0 ? 
+                            analysis.controversies.map((item, index) => {
+                                let title, description;
+                                if (typeof item === 'object' && item.title) {
+                                    title = item.title;
+                                    description = item.description;
+                                } else if (typeof item === 'string' && item.includes('|')) {
+                                    const parts = item.split('|', 2);
+                                    title = parts[0].trim();
+                                    description = parts[1].trim();
+                                } else {
+                                    return '';
+                                }
+                                return `
+                                    <div class="controversy-card-enhanced" style="animation: fadeIn 0.5s ease-out ${index * 0.1}s backwards;">
+                                        <div class="controversy-header">
+                                            <span class="controversy-number">${index + 1}</span>
+                                            <h5>${title}</h5>
+                                        </div>
+                                        <p>${description.replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>')}</p>
+                                    </div>
+                                `;
+                            }).join('')
+                        : '<p class="text-muted text-center">주요 쟁점이 발견되지 않았습니다.</p>'}
+                    </div>
+
+                    <!-- 4. 언론사별 시각 탭 -->
+                    <div class="tab-pane fade" id="outlets-content">
+                        <div class="row">
+                            ${Object.entries(analysis.outlet_comparison || {}).map(([outlet, view]) => `
+                                <div class="col-md-6 mb-3">
+                                    <div class="outlet-card">
+                                        <div class="outlet-card-header">
+                                            <span class="outlet-badge badge-${outlet}">${outlet.toUpperCase()}</span>
+                                        </div>
+                                        <p class="outlet-view-text">
+                                            ${view.replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>')}
+                                        </p>
+                                    </div>
+                                </div>
+                            `).join('')}
+                        </div>
+                    </div>
+
+                    <!-- 5. 타임라인 탭 -->
+                    <div class="tab-pane fade" id="timeline-content">
+                        <div class="timeline-container">
+                            <div class="timeline-line"></div>
+                            ${analysis.source_articles.map((article, index) => {
+                                let displayDate = article.date || '날짜 정보 없음';
+                                if (displayDate.match(/^\d{8}$/)) {
+                                    displayDate = `${displayDate.substring(0, 4)}.${displayDate.substring(4, 6)}.${displayDate.substring(6, 8)}`;
+                                }
+                                return `
+                                    <div class="timeline-item" style="animation-delay: ${index * 0.05}s">
+                                        <div class="timeline-dot"></div>
+                                        <div class="timeline-card">
+                                            <div class="timeline-date">${displayDate}</div>
+                                            <span class="outlet-badge badge-${article.outlet}">${article.outlet.toUpperCase()}</span>
+                                            <h6 class="mt-2">${article.title}</h6>
+                                            <a href="${article.url}" target="_blank" class="btn btn-sm btn-outline-primary mt-2">
+                                                원문 보기 →
+                                            </a>
+                                        </div>
+                                    </div>
+                                `;
+                            }).join('')}
+                        </div>
+                    </div>
+
+                    <!-- 6. 통계 시각화 탭 -->
+                    <div class="tab-pane fade" id="charts-content">
+                        <div class="row">
+                            <!-- 1. 키워드 빈도 -->
+                            <div class="col-12 mb-5">
+                                <div class="dashboard-card" style="height: auto; min-height: 500px; padding: 30px;">
+                                    <h5 class="dashboard-title" style="font-size: 20px; margin-bottom: 20px;">
+                                        📊 주요 키워드 빈도 분석
+                                    </h5>
+                                    <img id="keyword-chart-img" src="" class="img-fluid rounded" 
+                                        style="width: 100%; object-fit: contain;" alt="키워드 차트">
+                                </div>
+                            </div>
+                            
+                            <!-- 2. 언론사별 기사 수 -->
+                            <div class="col-12 mb-5">
+                                <div class="dashboard-card" style="height: auto; min-height: 500px; padding: 30px;">
+                                    <h5 class="dashboard-title" style="font-size: 20px; margin-bottom: 20px;">
+                                        📰 언론사별 보도량 비교
+                                    </h5>
+                                    <img id="outlet-chart-img" src="" class="img-fluid rounded" 
+                                        style="width: 100%; object-fit: contain;" alt="언론사 차트">
+                                </div>
+                            </div>
+                            
+                            <!-- 3. 보도 프레임 레이더 -->
+                            <div class="col-12 mb-5">
+                                <div class="dashboard-card" style="height: auto; min-height: 500px; padding: 30px;">
+                                    <h5 class="dashboard-title" style="font-size: 20px; margin-bottom: 20px;">
+                                        🕸️ 언론사별 보도 프레임 (레이더 차트)
+                                    </h5>
+                                    <img id="frame-radar-chart-img" src="" class="img-fluid rounded" 
+                                        style="width: 100%; object-fit: contain;" alt="프레임 레이더 차트">
+                                </div>
+                            </div>
+                            
+                            <!-- 4. 감정 분석 -->
+                            <div class="col-12 mb-5">
+                                <div class="dashboard-card" style="height: auto; min-height: 500px; padding: 30px;">
+                                    <h5 class="dashboard-title" style="font-size: 20px; margin-bottom: 20px;">
+                                        😊😐😠 보도 감정 분석
+                                    </h5>
+                                    <img id="sentiment-pie-chart-img" src="" class="img-fluid rounded" 
+                                        style="width: 100%; object-fit: contain;" alt="감정 분석 파이 차트">
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- 7. DB 기록 탭 -->
+                    <div class="tab-pane fade" id="db-log-content">
+                        <div class="info-block">
+                            <h5 class="mb-3">🔍 저장된 기사 기록 조회</h5>
+                            <div class="row g-3 align-items-end">
+                                <!-- 1. 분석 키워드 필터 (기존) -->
+                                <div class="col-md-3">  <!-- ⭐ col-md-4 -> col-md-3으로 변경 -->
+                                    <label for="db-keyword-filter" class="form-label small text-muted">분석 키워드</label>
+                                    <input type="text" id="db-keyword-filter" class="form-control" placeholder="예: 중국인, AI">
+                                </div>
+
+                                <!-- 2. 세부 키워드 필터 (⭐ 새로 추가) -->
+                                <div class="col-md-3">
+                                    <label for="db-sub-keyword-filter" class="form-label small text-muted">세부 키워드 (제목 내)</label>
+                                    <input type="text" id="db-sub-keyword-filter" class="form-control" placeholder="예: 범죄, 사기">
+                                </div>
+
+                                <!-- 3. 시작일 필터 -->
+                                <div class="col-md-2"> <!-- ⭐ col-md-3 -> col-md-2으로 변경 -->
+                                    <label for="db-start-date-filter" class="form-label small text-muted">시작일</label>
+                                    <input type="date" id="db-start-date-filter" class="form-control">
+                                </div>
+
+                                <!-- 4. 종료일 필터 -->
+                                <div class="col-md-2"> <!-- ⭐ col-md-3 -> col-md-2으로 변경 -->
+                                    <label for="db-end-date-filter" class="form-label small text-muted">종료일</label>
+                                    <input type="date" id="db-end-date-filter" class="form-control">
+                                </div>
+
+                                <!-- 5. 조회 버튼 -->
+                                <div class="col-md-2">
+                                    <button class="btn btn-primary w-100" onclick="loadLoggedArticles()">조회</button>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div id="db-log-table-container">
+                            <p class="text-center text-muted">조회 버튼을 눌러주세요.</p>
+                        </div>
+
+                        <div class="info-block mt-5">
+                        <h5 class="mb-3">📅 날짜별 기사 수 통계</h5>
+                        <div class="row g-3 align-items-end">
+                                <div class="col-md-4">
+                                    <label for="trend-db-keyword" class="form-label small text-muted">분석 키워드</label>
+                                    <input type="text" id="trend-db-keyword" class="form-control" placeholder="예: 중국인 범죄">
+                                </div>
+                                <div class="col-md-3">
+                                    <label for="trend-db-start-date" class="form-label small text-muted">시작일</label>
+                                    <input type="date" id="trend-db-start-date" class="form-control">
+                                </div>
+                                <div class="col-md-3">
+                                    <label for="trend-db-end-date" class="form-label small text-muted">종료일</label>
+                                    <input type="date" id="trend-db-end-date" class="form-control">
+                                </div>
+                                <div class="col-md-2">
+                                    <button class="btn btn-success w-100" onclick="loadDbTrend()">통계 보기</button>
+                                </div>
+                            </div>
+                            
+                            <div id="db-trend-result-container" class="mt-4">
+                                <div style="height: 400px; margin-bottom: 20px; display: none;" id="db-trend-chart-container">
+                                    <canvas id="dbTrendChart"></canvas>
+                                </div>
+                                <div id="db-trend-table-container"></div>
+                            </div>
+                            
+                        </div>
+
+
+
+
+
+                    </div>
+
+                </div>
+                <!-- tab-content 끝 -->
+
+                <!-- 꼬리 질문 영역 (하단 고정) -->
+                <div class="mt-5">
+                    <div class="card border-0 shadow-lg" style="background: linear-gradient(135deg, #e0f7fa 0%, #b2ebf2 100%);">
+                        <div class="card-body text-center p-4">
+                            <h4 class="mb-3">
+                                <i class="bi bi-question-circle-fill" style="color: #00796b;"></i>
+                                추가 질문이 있으신가요?
+                            </h4>
+                            <div id="follow-up-questions-area" class="mb-3">
+                                ${analysis.follow_up_questions.map((q, index) => `
+                                    <button class="follow-up-btn m-2" 
+                                            style="animation: fadeIn 0.5s ease-out ${index * 0.1}s backwards;"
+                                            onclick="askFollowUp('${q.replace(/'/g, "\\'")}')">
+                                        💬 ${q}
+                                    </button>
+                                `).join('')}
+                            </div>
+                            
+                            <div class="input-group shadow-sm" style="max-width: 600px; margin: 0 auto;">
+                                <input type="text" id="custom-followup-input" class="form-control form-control-lg" 
+                                    placeholder="또 궁금한 점을 입력하세요..."
+                                    onkeypress="if(event.key==='Enter') askCustomFollowUp()">
+                                <button class="btn btn-lg" onclick="askCustomFollowUp()"
+                                        style="background: #00796b; color: white;">
+                                    <i class="bi bi-send-fill"></i> 질문하기
+                                </button>
+                            </div>
+                            
+                            <div class="text-center mt-3">
+                                <button class="btn btn-sm btn-outline-secondary" onclick="resetConversation()">
+                                    🔄 대화 초기화
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div id="follow-up-answer-area" class="mt-3"></div>
+                </div>
+            </div>
+        `;
+        
+        resultArea.innerHTML = html;
+
+
+        
+        // DB 기록 탭의 날짜 필터에 오늘 날짜를 기본값으로 설정
+        const today = new Date().toISOString().split('T')[0];
+        const startDateFilter = document.getElementById('db-start-date-filter');
+        const endDateFilter = document.getElementById('db-end-date-filter');
+        if (startDateFilter) startDateFilter.value = today;
+        if (endDateFilter) endDateFilter.value = today;
+        
+
+        // ⭐⭐⭐ 이 함수는 renderAnalysisResult 밖에 있어야 합니다! ⭐⭐⭐
+        function showChartInModal(imageSrc, title) {
+            const modalImage = document.getElementById('modalChartImage');
+            const modalTitle = document.getElementById('chartModalLabel');
+            
+            if (!modalImage || !modalTitle) {
+                console.error('Modal 요소를 찾을 수 없습니다');
+                return;
+            }
+            
+            modalImage.src = imageSrc;
+            modalTitle.textContent = title;
+            
+            const modal = new bootstrap.Modal(document.getElementById('chartModal'));
+            modal.show();
+        }
+
+
+
+        
+
+        // ▼▼▼ 이 부분을 새로 추가하세요! ▼▼▼
+            // 차트 이미지 데이터 설정
+        if (analysis.charts) {
+            const keywordChart = document.getElementById('keyword-chart-img');
+            const outletChart = document.getElementById('outlet-chart-img');
+            const frameRadarChart = document.getElementById('frame-radar-chart-img');
+            const sentimentPieChart = document.getElementById('sentiment-pie-chart-img');
+
+            if (keywordChart && analysis.charts.keyword_frequency) {
+                keywordChart.src = 'data:image/png;base64,' + analysis.charts.keyword_frequency;
+            }
+            if (outletChart && analysis.charts.outlet_comparison) {
+                outletChart.src = 'data:image/png;base64,' + analysis.charts.outlet_comparison;
+            }
+            if (frameRadarChart && analysis.charts.outlet_frame_comparison) {
+                frameRadarChart.src = 'data:image/png;base64,' + analysis.charts.outlet_frame_comparison;
+            }
+            if (sentimentPieChart && analysis.charts.sentiment_distribution) {
+                sentimentPieChart.src = 'data:image/png;base64,' + analysis.charts.sentiment_distribution;
+            }
+        }
+
+
+
+
+    }
+
+
+    
+    // ▼▼▼▼▼ 이 전체 함수로 교체해주세요 ▼▼▼▼▼
+    async function loadLoggedArticles() {
+        const container = document.getElementById('db-log-table-container');
+        if (!container) return;
+
+        container.innerHTML = `<div class="text-center p-5"><div class="spinner-border text-primary"></div><p class="mt-2">기록을 불러오는 중...</p></div>`;
+
+        // 1. 필터 값 가져오기 (세부 키워드 포함)
+        const keyword = document.getElementById('db-keyword-filter')?.value || null;
+        const subKeyword = document.getElementById('db-sub-keyword-filter')?.value || null; // ⭐ 세부 키워드 값 읽기
+        const startDate = document.getElementById('db-start-date-filter')?.value || null;
+        const endDate = document.getElementById('db-end-date-filter')?.value || null;
+
+        // 2. 서버에 보낼 데이터 객체 생성 (⭐ 바로 이 부분입니다)
+        const requestData = {
+            keyword: keyword,
+            subKeyword: subKeyword, // ⭐ 읽어온 세부 키워드를 여기에 추가
+            startDate: startDate,
+            endDate: endDate
+        };
+
+        try {
+            const response = await fetch('/get-logged-articles', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(requestData) // ⭐ 완성된 객체를 전송
+            });
+
+            if (!response.ok) throw new Error('데이터 로딩 실패');
+            const data = await response.json();
+
+            // 3. 결과 렌더링 (이전 답변에서 드린 완성본과 동일)
+            if (data.success && data.articles.length > 0) {
+                let tableHtml = `<p class="text-muted small mb-2">총 ${data.articles.length}개의 기록이 조회되었습니다.</p>
+                    <div class="table-responsive" style="max-height: 600px; overflow-y: auto;">
+                        <table class="table table-hover table-dark table-striped">
+                            <thead>
+                                <tr>
+                                    <th scope="col">#</th>
+                                    <th scope="col">기사 제목</th>
+                                    <th scope="col">언론사</th>
+                                    <th scope="col">기사 날짜</th>
+                                    <th scope="col">분석 키워드</th>
+                                </tr>
+                            </thead>
+                            <tbody>`;
+
+                data.articles.forEach((article, index) => {
+                    const displayDate = article.date || '날짜 없음';
+                    const displayKeywords = Array.isArray(article.keywords) ? article.keywords.join(', ') : (article.keywords || 'N/A');
+
+                    tableHtml += `
+                        <tr>
+                            <th scope="row">${index + 1}</th>
+                            <td><a href="${article.url}" target="_blank">${article.title}</a></td>
+                            <td>${article.outlet}</td>
+                            <td>${displayDate}</td>
+                            <td><span class="badge bg-secondary">${displayKeywords}</span></td>
+                        </tr>
+                    `;
+                });
+
+                tableHtml += `</tbody></table></div>`;
+                container.innerHTML = tableHtml;
+
+            } else if (data.success) {
+                container.innerHTML = '<p class="text-center text-muted mt-3">조회된 기록이 없습니다.</p>';
+            } else {
+                throw new Error(data.error || '알 수 없는 오류');
+            }
+        } catch (error) {
+            container.innerHTML = `<div class="alert alert-danger">${error.message}</div>`;
+        }
+    }
+    
+
+    let dbTrendChartInstance = null; // 차트 인스턴스를 저장할 변수
+
+    async function loadDbTrend() {
+        const chartContainer = document.getElementById('db-trend-chart-container');
+        const tableContainer = document.getElementById('db-trend-table-container');
+        const chartCanvas = document.getElementById('dbTrendChart');
+        
+        const keyword = document.getElementById('trend-db-keyword').value;
+        const startDate = document.getElementById('trend-db-start-date').value;
+        const endDate = document.getElementById('trend-db-end-date').value;
+
+        if (!keyword || !startDate || !endDate) {
+            alert('키워드와 날짜 범위를 모두 입력해주세요.');
+            return;
+        }
+
+        tableContainer.innerHTML = `<div class="text-center p-3"><div class="spinner-border text-success"></div></div>`;
+        chartContainer.style.display = 'none'; // 일단 차트 숨김
+        if (dbTrendChartInstance) {
+            dbTrendChartInstance.destroy(); // 이전 차트 인스턴스 제거
+        }
+
+        try {
+            const response = await fetch('/get-db-keyword-trend', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ keyword, startDate, endDate })
+            });
+            const data = await response.json();
+
+            if (data.success && data.trend.length > 0) {
+                chartContainer.style.display = 'block'; // 데이터가 있으면 차트 보임
+
+                // 1. 차트 데이터 준비
+                const labels = data.trend.map(item => item.date);
+                const counts = data.trend.map(item => item.count);
+
+                // 2. 차트 그리기 (히스토그램 = 막대 차트)
+                const ctx = chartCanvas.getContext('2d');
+                dbTrendChartInstance = new Chart(ctx, {
+                    type: 'bar',
+                    data: {
+                        labels: labels,
+                        datasets: [{
+                            label: `'${keyword}' 일별 기사 수`,
+                            data: counts,
+                            backgroundColor: 'rgba(124, 58, 237, 0.6)',
+                            borderColor: 'rgba(124, 58, 237, 1)',
+                            borderWidth: 1
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        scales: {
+                            y: { beginAtZero: true, ticks: { color: 'var(--text-primary)' }, grid: { color: 'var(--border-color)' } },
+                            x: { ticks: { color: 'var(--text-primary)' }, grid: { color: 'var(--border-color)' } }
+                        },
+                        plugins: { legend: { labels: { color: 'var(--text-primary)' } } }
+                    }
+                });
+
+                // 3. 테이블 그리기
+                let tableHtml = `<div class="table-responsive mt-3" style="max-height: 400px;">
+                    <table class="table table-sm table-dark">
+                        <thead><tr><th>날짜</th><th>기사 수</th></tr></thead>
+                        <tbody>`;
+                
+                let total = 0;
+                data.trend.forEach(item => {
+                    tableHtml += `<tr><td>${item.date}</td><td>${item.count} 건</td></tr>`;
+                    total += item.count;
+                });
+
+                tableHtml += `</tbody><tfoot><tr class="table-active" style="color: var(--text-primary);">
+                    <td><strong>총 합계</strong></td><td><strong>${total} 건</strong></td>
+                    </tr></tfoot></table></div>`;
+                tableContainer.innerHTML = tableHtml;
+
+            } else if (data.success) {
+                tableContainer.innerHTML = '<p class="text-muted text-center">해당 조건의 통계 데이터가 없습니다.</p>';
+            } else {
+                throw new Error(data.error);
+            }
+        } catch (error) {
+            tableContainer.innerHTML = `<div class="alert alert-danger">${error.message}</div>`;
+        }
+    }
+
+    
+        
+    
+
+
+    async function askFollowUp(question) {
+        if (!currentAnalysis) {
+            alert('먼저 분석을 실행해주세요.');
+            return;
+        }
+
+        const answerArea = document.getElementById('follow-up-answer-area');
+        answerArea.innerHTML = `
+            <div class="d-flex align-items-center">
+                <div class="spinner-border spinner-border-sm me-2"></div>
+                <strong>'${question}'에 대한 답변을 생성 중입니다...</strong>
+            </div>`;
+
+        try {
+            const response = await fetch('/ask-followup', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({
+                    question: question,
+                    context: currentAnalysis
+                })
+            });
+
+            if (!response.ok) {
+                const errorData = await response.json();
+                throw new Error(errorData.error || '답변 생성에 실패했습니다.');
+            }
+
+            const data = await response.json();
+            
+            // ⭐ 추가 조사 필요 시 버튼 표시
+            const moreSearchBtn = data.needs_more_search ? `
+                <button class="btn btn-sm btn-info mt-3" 
+                        onclick="deeperSearch('${question.replace(/'/g, "\\'")}')">
+                    🔍 이 주제에 대해 더 자세히 조사하기
+                </button>
+            ` : '';
+            
+            // ⭐⭐⭐ 전체 교체 ⭐⭐⭐
+            answerArea.innerHTML = `
+                <div class="follow-up-answer-enhanced">
+                    <!-- 질문 헤더 -->
+                    <div class="question-header">
+                        <h5 style="color: #2d3748; margin-bottom: 0;">
+                            <i class="bi bi-question-circle-fill" style="color: #667eea;"></i>
+                            ${data.question}
+                        </h5>
+                    </div>
+                    
+                    <!-- 답변 본문 (마크다운 스타일 파싱) -->
+                    <div class="answer-body">
+                        ${parseFollowUpAnswer(data.answer)}
+                    </div>
+                    
+                    <!-- 액션 버튼 영역 -->
+                    <div class="answer-actions mt-3">
+                        ${data.needs_more_search ? `
+                            <button class="btn btn-primary btn-sm" onclick="deeperSearch('${question.replace(/'/g, "\\'")}')">
+                                🔍 이 주제 더 깊이 조사하기
+                            </button>
+                        ` : ''}
+                        <button class="btn btn-outline-secondary btn-sm ms-2" onclick="document.getElementById('follow-up-answer-area').innerHTML = ''">
+                            ✕ 닫기
+                        </button>
+                    </div>
+                </div>
+            `;
+
+            // ⭐⭐⭐ 새로운 함수 추가 (HTML 바로 아래 또는 script 태그 안) ⭐⭐⭐
+            function parseFollowUpAnswer(text) {
+                // Gemini의 마크다운 스타일 답변을 HTML로 변환
+                let html = text;
+                
+                // ### 제목 → <h6> 태그로 변환 (아이콘 추가)
+                const iconMap = {
+                    '핵심 답변': '📌',
+                    '관련 통계': '📊',
+                    '배경': '📊',
+                    '시기 정보': '📅',
+                    '분석 기사에서 확인된 내용': '🔍',
+                    '추가로 알아두면 좋은 점': '💡',
+                    '더 알아보기': '🔗'
+                };
+                
+                html = html.replace(/###\s*([^\n]+)/g, (match, title) => {
+                    const trimmedTitle = title.trim();
+                    const icon = Object.keys(iconMap).find(key => trimmedTitle.includes(key)) 
+                        ? iconMap[Object.keys(iconMap).find(key => trimmedTitle.includes(key))] 
+                        : '▪';
+                    return `<h6 class="answer-section-title mt-4 mb-2">${icon} ${trimmedTitle}</h6>`;
+                });
+                
+                // 불릿 포인트 강조
+                html = html.replace(/^- (.+)$/gm, '<div class="answer-bullet">• $1</div>');
+                html = html.replace(/^• (.+)$/gm, '<div class="answer-bullet">• $1</div>');
+                
+                // 숫자 통계 강조 (예: "85%", "1,234명")
+                html = html.replace(/(\d+[,.]?\d*%)/g, '<strong class="stat-highlight">$1</strong>');
+                html = html.replace(/(\d{1,3}(,\d{3})*명)/g, '<strong class="stat-highlight">$1</strong>');
+                
+                // 날짜 강조 (예: "2025년 10월", "2023.08.15")
+                html = html.replace(/(\d{4}년\s*\d{1,2}월)/g, '<span class="date-badge">$1</span>');
+                html = html.replace(/(\d{4}\.\d{1,2}\.\d{1,2})/g, '<span class="date-badge">$1</span>');
+                
+                // 줄바꿈 처리
+                html = html.replace(/\n/g, '<br>');
+                
+                return html;
+            }
+        } catch (error) {
+            answerArea.innerHTML = `<div class="alert alert-warning">${error.message}</div>`;
+        }
+    }
+    // ⭐⭐⭐ 기사 미리보기 토글 함수 ⭐⭐⭐
+    function toggleArticlePreview(topic) {
+        const previewId = `preview-${topic.replace(/\s/g, '-')}`;
+        const previewDiv = document.getElementById(previewId);
+        
+        if (previewDiv.style.display === 'none') {
+            previewDiv.style.display = 'block';
+            previewDiv.style.animation = 'slideDown 0.3s ease-out';
+        } else {
+            previewDiv.style.display = 'none';
+        }
+    }
+
+    // ⭐⭐⭐ 누락된 함수 추가 ⭐⭐⭐
+    async function askCustomFollowUp() {
+        const input = document.getElementById('custom-followup-input');
+        const question = input.value.trim();
+        
+        if (!question) {
+            alert('질문을 입력해주세요!');
+            return;
+        }
+        
+        // 기존 askFollowUp 재사용
+        await askFollowUp(question);
+        
+        // 입력창 초기화
+        input.value = '';
+    }
+
+    async function resetConversation() {
+        if (!confirm('대화 기록을 초기화하시겠습니까?')) return;
+        
+        try {
+            const response = await fetch('/reset-conversation', { method: 'POST' });
+            if (response.ok) {
+                alert('✅ 대화가 초기화되었습니다!');
+                document.getElementById('follow-up-answer-area').innerHTML = '';
+            }
+        } catch (error) {
+            alert('초기화 실패: ' + error.message);
+        }
+    }
+
+
+    // ⭐ 더 깊은 조사 함수
+    async function deeperSearch(topic) {
+        document.getElementById('natural-query').value = topic;
+        await searchNatural();
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+    
+
+    
+    async function loadDashboardData() {
+        const trendingKeywordsEl = document.getElementById('trending-keywords');
+        const headlinePreviewEl = document.getElementById('headline-preview');
+        trendingKeywordsEl.innerHTML = '<div class="text-muted small text-center p-2">로딩 중...</div>';
+        headlinePreviewEl.innerHTML = '<div class="text-muted small text-center p-2">로딩 중...</div>';
+        try {
+            const response = await fetch('/get-dashboard-data');
+            const data = await response.json();
+            if (data.error) throw new Error(data.error);
+            if (data.trending_keywords && data.trending_keywords.length > 0) {
+                trendingKeywordsEl.innerHTML = data.trending_keywords.map((keyword, index) => `
+                    <div class="trending-keyword-item" style="cursor: pointer;" onclick="quickSearch('${keyword}')">
+                        <span class="rank">${index + 1}</span>
+                        <span class="keyword">${keyword}</span>
+                        ${index < 3 ? '<span class="badge bg-danger ms-auto">HOT</span>' : ''}
+                    </div>
+                `).join('');
+            } else {
+                trendingKeywordsEl.innerHTML = '<div class="text-muted small text-center p-2">데이터 없음</div>';
+            }
+            if (data.latest_headlines && data.latest_headlines.length > 0) {
+                headlinePreviewEl.innerHTML = data.latest_headlines.map(article => `
+                    <div class="headline-item" style="cursor: pointer;" onclick="quickSearch('${article.title.replace(/'/g, "\\'")}')">
+                        <span class="outlet-mini-badge badge-${article.outlet.toLowerCase()}">${article.outlet.toUpperCase()}</span>
+                        <span class="headline-text">${article.title.substring(0, 30)}...</span>
+                    </div>
+                `).join('');
+            } else {
+                headlinePreviewEl.innerHTML = '<div class="text-muted small text-center p-2">데이터 없음</div>';
+            }
+        } catch (error) {
+            console.error("대시보드 로딩 실패:", error);
+            trendingKeywordsEl.innerHTML = '<div class="text-danger small text-center p-2">로딩 실패</div>';
+            headlinePreviewEl.innerHTML = '<div class="text-danger small text-center p-2">로딩 실패</div>';
+        }
+    }
+
+    // ⭐⭐⭐ 이 함수를 loadDashboardData 함수 바로 다음에 추가하세요 ⭐⭐⭐
+    async function updateHeadlinesWithKeyword(keyword) {
+        const headlinePreviewEl = document.getElementById('headline-preview');
+        
+        if (!headlinePreviewEl) return;
+        
+        headlinePreviewEl.innerHTML = '<div class="text-muted small text-center p-2">로딩 중...</div>';
+        
+        try {
+            const response = await fetch('/get-keyword-headlines', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ keyword: keyword })
+            });
+            
+            const data = await response.json();
+            
+            if (data.articles && data.articles.length > 0) {
+                headlinePreviewEl.innerHTML = data.articles.map(article => `
+                    <div class="headline-item" style="cursor: pointer;" onclick="quickSearch('${article.title.replace(/'/g, "\\'")}')">
+                        <span class="outlet-mini-badge badge-${article.outlet.toLowerCase()}">${article.outlet.toUpperCase()}</span>
+                        <span class="headline-text">${article.title.substring(0, 30)}...</span>
+                    </div>
+                `).join('');
+            } else {
+                headlinePreviewEl.innerHTML = '<div class="text-muted small text-center p-2">관련 뉴스 없음</div>';
+            }
+        } catch (error) {
+            console.error("헤드라인 업데이트 실패:", error);
+            headlinePreviewEl.innerHTML = '<div class="text-danger small text-center p-2">로딩 실패</div>';
+        }
+    }
+
+
+
+    function loadRecentSearches() {
+        const recentSearchesEl = document.getElementById('recent-searches');
+        const searches = JSON.parse(localStorage.getItem('recentSearches_v2') || '[]');
+        if (searches.length > 0) {
+            recentSearchesEl.innerHTML = searches.map(query => `
+                <div class="headline-item" style="cursor: pointer;" onclick="quickSearch('${query.replace(/'/g, "\\'")}')">
+                    <i class="bi bi-clock-history me-2 text-muted"></i>
+                    <span class="headline-text">${query}</span>
+                </div>
+            `).join('');
+        } else {
+            recentSearchesEl.innerHTML = '<div class="text-muted small text-center p-2">검색 기록이 없습니다</div>';
+        }
+    }
+    function saveRecentSearch(query) {
+        let searches = JSON.parse(localStorage.getItem('recentSearches_v2') || '[]');
+        searches = searches.filter(s => s.toLowerCase() !== query.toLowerCase());
+        searches.unshift(query);
+        searches = searches.slice(0, 5);
+        localStorage.setItem('recentSearches_v2', JSON.stringify(searches));
+    }
+        
+</script>
+
+<!-- ⬇️⬇️⬇️ 이 부분을 </body> 바로 위에 추가하세요! ⬇️⬇️⬇️ -->
+<div class="modal fade" id="chartModal" tabindex="-1" aria-labelledby="chartModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-xl modal-dialog-centered">
+        <div class="modal-content" style="background: var(--bg-card); border: 2px solid var(--accent-purple);">
+            <div class="modal-header" style="border-bottom: 2px solid var(--border-color);">
+                <h5 class="modal-title" id="chartModalLabel" style="color: var(--accent-purple);">
+                    📊 차트 크게 보기
+                </h5>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body text-center" style="background: var(--bg-secondary); padding: 30px;">
+                <img id="modalChartImage" src="" class="img-fluid rounded shadow-lg" alt="확대된 차트" 
+                     style="max-width: 100%; max-height: 80vh; border: 3px solid var(--accent-purple);">
+            </div>
+            <div class="modal-footer" style="border-top: 2px solid var(--border-color);">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">닫기</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+
+
+
+</body>
+</html>
